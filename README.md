@@ -16,6 +16,7 @@ API REST desenvolvida com **Spring Boot** para gerenciamento de uma clínica mé
 - Bean Validation (Jakarta Validation)
 - Swagger / OpenAPI
 - JUnit + MockMvc (testes)
+- Docker + Docker Compose 
 
 ---
 
@@ -79,8 +80,8 @@ Authorization: Bearer SEU_TOKEN
 ```
 
 ### Regras:
--Endpoints protegidos exigem autenticação
--Exclusão de médicos e pacientes exige role ADMIN
+- Endpoints protegidos exigem autenticação
+- Exclusão de médicos e pacientes exige role `ADMIN`
 
 ---
 
@@ -98,7 +99,7 @@ src/main/java/clinica/med/api
 │   ├── agendamento
 │   └── cancelamento
 ├── security        # Configuração JWT e autenticação
-|   └── dto 
+│   └── dto 
 ├── config          # Configurações gerais (Security, Swagger)
 └── exceptions      # Tratamento global de erros
 ```
@@ -123,6 +124,87 @@ Disponível via Swagger:
 http://localhost:8080/swagger-ui.html
 ```
 ou
+```
+http://localhost:8080/swagger-ui/index.html
+```
+
+---
+
+## Docker & Containerização
+
+A aplicação foi totalmente containerizada utilizando **Docker Compose**, com:
+
+- PostgreSQL
+- API Spring Boot
+- Rede isolada
+- Volume persistente
+
+### Estrutura Docker
+- Dockerfile
+- docker-compose.yml
+- .env.example
+
+---
+
+## Configuração (docker-compose.yml)
+
+Configuração dos serviços:
+
+### Serviços:
+
+PostgreSQL
+- Porta: 5432
+- Volume persistente
+- Configuração via variáveis de ambiente
+
+API (Spring Boot)
+- Porta: 8080
+- Conectada ao banco via network interna
+- Flyway habilitado automaticamente
+
+---
+
+## Variáveis de ambiente
+Crie um arquivo .env baseado no .env.example:
+```
+POSTGRES_DB=clinicamedica_api
+DB_USER=postgres
+DB_PASSWORD=senha
+JWT_SECRET=seu_secret
+```
+
+---
+
+## Como executar com Docker
+
+### 🔹 Subir aplicação
+```
+docker-compose up --build
+```
+
+### 🔹 Rodar em background
+```
+docker-compose up -d
+```
+
+### 🔹 Parar aplicação
+```
+docker-compose down
+```
+
+### 🔹Resetar banco (remover volume)
+```
+docker-compose down -v
+```
+
+---
+
+## Acessos
+API:
+```
+http://localhost:8080
+```
+Swagger:
 ```
 http://localhost:8080/swagger-ui/index.html
 ```
@@ -169,7 +251,7 @@ JWT_SECRET=seu_secret
 ---
 
 
-## Como executar o projeto
+## Como executar o projeto local (Sem Docker)
 
 🔹 Pré-requisitos
 - Java 21+
@@ -223,7 +305,6 @@ src/main/resources/db/migration
 
 ### Melhorias futuras
 
-- Dockerização
 - CI/CD
 - Logs estruturados
 - Refresh Token
