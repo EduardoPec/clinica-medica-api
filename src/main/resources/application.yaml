@@ -3,8 +3,8 @@ spring:
     name: api
 
   datasource:
-    url: jdbc:postgresql://localhost/clinicamedica_api
-    username: postgres
+    url: jdbc:postgresql://localhost/${POSTGRES_DB:clinicamedica_api}
+    username: ${DB_USER:postgres}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
