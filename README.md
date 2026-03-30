@@ -132,12 +132,7 @@ http://localhost:8080/swagger-ui/index.html
 
 ## Docker & Containerização
 
-A aplicação foi totalmente containerizada utilizando **Docker Compose**, com:
-
-- PostgreSQL
-- API Spring Boot
-- Rede isolada
-- Volume persistente
+A aplicação foi totalmente containerizada utilizando **Docker Compose**, com o PostgreSQL rodando localmente na máquina host.
 
 ### Estrutura Docker
 - Dockerfile
@@ -148,19 +143,32 @@ A aplicação foi totalmente containerizada utilizando **Docker Compose**, com:
 
 ## Configuração (docker-compose.yml)
 
-Configuração dos serviços:
+A aplicação se conecta ao PostgreSQL local utilizando host.docker.internal:
 
-### Serviços:
+```
+version: '3.8'
 
-PostgreSQL
-- Porta: 5432
-- Volume persistente
-- Configuração via variáveis de ambiente
+services:
+  app:
+    build: .
+    container_name: clinica_app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/${POSTGRES_DB:-clinicamedica_api}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - clinica_network
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
-API (Spring Boot)
-- Porta: 8080
-- Conectada ao banco via network interna
-- Flyway habilitado automaticamente
+networks:
+  clinica_network:
+    driver: bridge
+```
 
 ---
 
@@ -172,6 +180,19 @@ DB_USER=postgres
 DB_PASSWORD=senha
 JWT_SECRET=seu_secret
 ```
+
+---
+
+## Pré-requisitos
+
+### Para rodar com Docker:
+- Docker e Docker Compose instalados
+- PostgreSQL instalado e rodando localmente
+
+### Para rodar localmente (sem Docker):
+- Java 21+
+- Maven
+- PostgreSQL instalado e rodando
 
 ---
 
@@ -187,14 +208,14 @@ docker-compose up --build
 docker-compose up -d
 ```
 
+### 🔹 Acompanhar logs
+```
+docker-compose logs -f app
+```
+
 ### 🔹 Parar aplicação
 ```
 docker-compose down
-```
-
-### 🔹Resetar banco (remover volume)
-```
-docker-compose down -v
 ```
 
 ---
@@ -225,16 +246,27 @@ Configuração padrão:
 
 ---
 
+### 🔹 Docker (application-docker.yaml)
+
+- Configuração para rodar no container
+- Conecta ao PostgreSQL local via host.docker.internal
+- Flyway habilitado com baseline
+
+---
+
 ### 🔹 Produção (application-prod.yaml)
 
 - Configuração via variáveis de ambiente
 - SQL desativado
+- Flyway habilitado
 
 ---
 
 ### 🔹 Teste (application-test.yaml)
 
 - Banco isolado para testes
+- ddl-auto: create-drop
+- Flyway desabilitado
 
 ---
 
@@ -249,14 +281,6 @@ JWT_SECRET=seu_secret
 ```
 
 ---
-
-
-## Como executar o projeto local (Sem Docker)
-
-🔹 Pré-requisitos
-- Java 21+
-- Maven
-- PostgreSQL
 
 🔹 Rodar localmente
 ```
@@ -277,6 +301,19 @@ Gerenciadas via Flyway:
 ```
 src/main/resources/db/migration
 ```
+
+### Migrações implementadas:
+
+
+- V1__create-table-medicos.sql (Tabela de médicos)
+- V2__alter-table-medicos-add-column-telefone.sql (Adiciona telefone)
+- V3__create-table-pacientes.sql (Tabela de pacientes)
+- V4__alter-table-medicos-add-column-ativo.sql (Controle de ativo)
+- V5__alter-table-pacientes-add-column-ativo.sql (Controle de ativo)
+- V6__create-table-usuarios.sql (Tabela de usuários)
+- V7__create-table-consultas.sql (Tabela de consultas)
+- V8__alter-table-consultas-add-column-motivo_cancelamento.sql (Motivo de cancelamento)
+- V9__insert-usuario_padrao.sql (Usuário padrão)
 
 ---
 
@@ -310,3 +347,4 @@ src/main/resources/db/migration
 - Refresh Token
 - Testes de integração
 - Deploy em nuvem
+- Monitoramento com Spring Actuator
